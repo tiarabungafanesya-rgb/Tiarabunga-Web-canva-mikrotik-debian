@@ -1,0 +1,1790 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pembelajaran TKJ - Mikrotik &amp; Debian</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f172a 100%);
+      color: #e2e8f0;
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* Navigation */
+    nav {
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(71, 85, 105, 0.3);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 1rem;
+    }
+
+    nav .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    nav .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 700;
+      font-size: 1.125rem;
+    }
+
+    nav .logo-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    nav .nav-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .nav-btn {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      background: none;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border-bottom: 2px solid transparent;
+    }
+
+    .nav-btn:hover {
+      color: #60a5fa;
+    }
+
+    .nav-btn.active {
+      color: #60a5fa;
+      border-bottom-color: #60a5fa;
+    }
+
+    @media (max-width: 768px) {
+      nav .container {
+        flex-direction: column;
+      }
+      .nav-items {
+        width: 100%;
+      }
+    }
+
+    /* Main Content */
+    main {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .page-section {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 3rem 1rem;
+    }
+
+    /* Typography */
+    h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(to right, #60a5fa, #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    h2 {
+      font-size: 1.875rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: #60a5fa;
+    }
+
+    h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      color: #e2e8f0;
+    }
+
+    p {
+      line-height: 1.6;
+      color: #cbd5e1;
+      margin-bottom: 1rem;
+    }
+
+    /* Hero Section */
+    .hero-section {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      background: rgba(59, 130, 246, 0.2);
+      border-radius: 9999px;
+      color: #60a5fa;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 1rem;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .hero-title {
+      font-size: 2.25rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      background: linear-gradient(to right, #60a5fa, #06b6d4, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    @media (max-width: 768px) {
+      .hero-title {
+        font-size: 1.875rem;
+      }
+      h1 {
+        font-size: 2rem;
+      }
+    }
+
+    /* Cards */
+    .card {
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      border-radius: 1.5rem;
+      padding: 2rem;
+      border: 1px solid rgba(71, 85, 105, 0.3);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      border-color: rgba(59, 130, 246, 0.5);
+    }
+
+    .card.mikrotik-card {
+      background: linear-gradient(135deg, #3b82f6 0%, #1e3a5f 100%);
+    }
+
+    .card.debian-card {
+      background: linear-gradient(135deg, #ec4899 0%, #7c3aed 100%);
+    }
+
+    .card-icon {
+      width: 60px;
+      height: 60px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-list {
+      list-style: none;
+      margin: 1.5rem 0;
+    }
+
+    .card-list li {
+      margin-bottom: 0.75rem;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    @media (max-width: 768px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 600;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.75rem;
+      font-size: 1rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+      color: white;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+      transform: scale(1.02);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+    }
+
+    .btn-game {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: white;
+      padding: 1rem;
+      text-align: center;
+      border-radius: 1rem;
+    }
+
+    .btn-game:hover {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      transform: scale(1.05);
+    }
+
+    .btn-close {
+      width: 40px;
+      height: 40px;
+      background: rgba(71, 85, 105, 0.5);
+      border-radius: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+
+    .btn-close:hover {
+      background: rgba(71, 85, 105, 0.8);
+    }
+
+    /* Progress Bar */
+    .progress-section {
+      background: rgba(30, 41, 59, 0.5);
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      border: 1px solid rgba(71, 85, 105, 0.3);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      height: 12px;
+      background: #334155;
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6 0%, #60a5fa 100%);
+      transition: width 0.5s ease;
+      border-radius: 9999px;
+    }
+
+    /* Chapter Card */
+    .chapter-card {
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      border: 1px solid rgba(71, 85, 105, 0.3);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .chapter-card:hover {
+      transform: translateX(8px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .chapter-title {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .chapter-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      border-radius: 0.5rem;
+      font-weight: 700;
+      font-size: 0.875rem;
+    }
+
+    .chapter-badge.incomplete {
+      background: rgba(71, 85, 105, 0.5);
+    }
+
+    .chapter-description {
+      color: #94a3b8;
+      font-size: 0.875rem;
+      margin-bottom: 1rem;
+    }
+
+    .chapter-btns {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .chapter-btns button {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      font-weight: 600;
+      font-size: 0.875rem;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+    }
+
+    .modal.active {
+      display: block;
+    }
+
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-content-wrapper {
+      position: relative;
+      z-index: 10;
+      height: 100%;
+      overflow-y: auto;
+      padding: 2rem 1rem;
+    }
+
+    .modal-box {
+      max-width: 56rem;
+      margin: 0 auto;
+      background: #1e293b;
+      border-radius: 1.5rem;
+      border: 1px solid rgba(71, 85, 105, 0.3);
+      overflow: hidden;
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-header {
+      background: #1e293b;
+      border-bottom: 1px solid rgba(71, 85, 105, 0.3);
+      padding: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+    }
+
+    .modal-body {
+      padding: 2rem;
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      background: #1e293b;
+      border-top: 1px solid rgba(71, 85, 105, 0.3);
+      padding: 1.5rem;
+      display: flex;
+      gap: 1rem;
+      position: sticky;
+      bottom: 0;
+    }
+
+    .modal-footer button {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      font-weight: 600;
+    }
+
+    /* Features Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin: 3rem 0;
+    }
+
+    .feature-card {
+      background: rgba(30, 41, 59, 0.5);
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      border: 1px solid rgba(71, 85, 105, 0.3);
+      text-align: center;
+    }
+
+    .feature-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Games Grid */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .game-card {
+      background: linear-gradient(135deg, #334155 0%, #475569 100%);
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+    }
+
+    .game-card:hover {
+      transform: scale(1.05);
+      border-color: #60a5fa;
+    }
+
+    .game-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .game-title {
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      color: #e2e8f0;
+    }
+
+    .game-desc {
+      font-size: 0.875rem;
+      color: #94a3b8;
+    }
+
+    /* Footer */
+    footer {
+      background: rgba(15, 23, 42, 0.8);
+      border-top: 1px solid rgba(71, 85, 105, 0.3);
+      padding: 1.5rem;
+      text-align: center;
+      color: #94a3b8;
+      margin-top: auto;
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin: 2rem 0;
+    }
+
+    .stat-box {
+      background: rgba(30, 41, 59, 0.5);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      text-align: center;
+      border: 1px solid rgba(71, 85, 105, 0.3);
+    }
+
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #60a5fa;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+      font-size: 0.875rem;
+      color: #94a3b8;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #1e293b;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #3b82f6;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #60a5fa;
+    }
+
+    /* Quiz */
+    .quiz-container {
+      background: rgba(30, 41, 59, 0.5);
+      border-radius: 1.5rem;
+      padding: 2rem;
+      border: 1px solid rgba(71, 85, 105, 0.3);
+    }
+
+    .quiz-question {
+      margin-bottom: 2rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .option-btn {
+      background: rgba(71, 85, 105, 0.3);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.75rem;
+      text-align: left;
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+    }
+
+    .option-btn:hover {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: #60a5fa;
+    }
+
+    .option-btn.selected {
+      background: rgba(59, 130, 246, 0.4);
+      border-color: #60a5fa;
+    }
+
+    .option-btn.correct {
+      background: rgba(16, 185, 129, 0.4);
+      border-color: #10b981;
+    }
+
+    .option-btn.incorrect {
+      background: rgba(239, 68, 68, 0.4);
+      border-color: #ef4444;
+    }
+
+    .input-field {
+      width: 100%;
+      background: rgba(71, 85, 105, 0.3);
+      border: 1px solid rgba(71, 85, 105, 0.5);
+      border-radius: 0.75rem;
+      padding: 0.75rem;
+      color: #e2e8f0;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: #60a5fa;
+      background: rgba(59, 130, 246, 0.1);
+    }
+
+    .reset-warning {
+      display: none;
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      border-radius: 1rem;
+      padding: 1rem;
+      margin-top: 1rem;
+    }
+
+    .reset-warning.show {
+      display: block;
+    }
+
+    .reset-warning button {
+      margin-right: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app" class="h-full"><!-- Navigation -->
+   <nav>
+    <div class="container">
+     <div class="logo">
+      <div class="logo-icon">
+       📚
+      </div><span>TKJ Learning</span>
+     </div>
+     <div class="nav-items"><button class="nav-btn active" data-page="home">🏠 Beranda</button> <button class="nav-btn" data-page="mikrotik">📘 Mikrotik</button> <button class="nav-btn" data-page="debian">💻 Debian</button> <button class="nav-btn" data-page="games">🎮 Mini Games</button> <button class="nav-btn" data-page="progress">📊 Progress</button>
+     </div>
+    </div>
+   </nav><!-- Main Content -->
+   <main><!-- HOME PAGE -->
+    <section id="home" class="page-section active">
+     <div class="container">
+      <div class="hero-section"><span class="badge">🎓 Platform Pembelajaran Interaktif</span>
+       <h1 class="hero-title">Pembelajaran Mikrotik &amp; Debian</h1>
+       <h2>🌟 Selamat Datang, Murid TKJ! 🌟</h2>
+       <p>Platform pembelajaran komprehensif untuk menguasai teknologi jaringan komputer. Pelajari Mikrotik RouterOS dan Debian Server dengan materi lengkap, praktik langsung, dan mini games interaktif yang akan membuat proses belajar menjadi lebih menyenangkan dan efektif.</p>
+      </div>
+      <div class="progress-section">
+       <div class="progress-header">
+        <div>
+         <h3>📊 Progress Belajar Anda</h3>
+         <p style="color: #94a3b8; margin: 0;">Terus semangat belajar!</p>
+        </div>
+        <div style="font-size: 2rem; font-weight: 800; color: #60a5fa;" id="home-progress">
+         0%
+        </div>
+       </div>
+       <div class="progress-bar-container">
+        <div class="progress-bar" id="home-bar" style="width: 0%"></div>
+       </div>
+      </div>
+      <div class="cards-grid">
+       <div class="card mikrotik-card">
+        <div class="card-icon">
+         🌐
+        </div>
+        <h2>Mikrotik RouterOS</h2>
+        <p>Kuasai konfigurasi router Mikrotik dari dasar hingga mahir. Pelajari DHCP Server, Firewall, Wireless Network, dan berbagai fitur powerful lainnya untuk membangun jaringan yang handal dan aman.</p>
+        <ul class="card-list">
+         <li>✅ 5 Bab Materi Lengkap</li>
+         <li>✅ Studi Kasus Nyata</li>
+         <li>✅ Praktik Langsung</li>
+         <li>✅ Sertifikat Progress</li>
+        </ul><button class="btn btn-primary" data-page="mikrotik">🚀 Pelajari Sekarang</button>
+       </div>
+       <div class="card debian-card">
+        <div class="card-icon">
+         🐧
+        </div>
+        <h2>Debian Server</h2>
+        <p>Pelajari administrasi server Linux Debian secara menyeluruh. Mulai dari Web Server Apache, Database MySQL, DNS Server BIND9, hingga Mail Server dan Proxy Server untuk infrastruktur enterprise.</p>
+        <ul class="card-list">
+         <li>✅ 8 Bab Materi Komprehensif</li>
+         <li>✅ Konfigurasi Server Lengkap</li>
+         <li>✅ Best Practices Industry</li>
+         <li>✅ Troubleshooting Guide</li>
+        </ul><button class="btn btn-primary" data-page="debian">🚀 Pelajari Sekarang</button>
+       </div>
+      </div>
+      <div class="features-grid">
+       <div class="feature-card">
+        <div class="feature-icon">
+         📚
+        </div>
+        <h3>Materi Lengkap</h3>
+        <p>13 bab materi detail dengan penjelasan mendalam dan contoh nyata</p>
+       </div>
+       <div class="feature-card">
+        <div class="feature-icon">
+         🎮
+        </div>
+        <h3>Mini Games</h3>
+        <p>8 game interaktif untuk menguji dan memperkuat pemahaman Anda</p>
+       </div>
+       <div class="feature-card">
+        <div class="feature-icon">
+         📊
+        </div>
+        <h3>Tracking Progress</h3>
+        <p>Pantau kemajuan belajar dengan sistem pelacakan otomatis</p>
+       </div>
+      </div>
+     </div>
+    </section><!-- MIKROTIK PAGE -->
+    <section id="mikrotik" class="page-section">
+     <div class="container">
+      <div class="hero-section"><span class="badge">📘 Materi Mikrotik</span>
+       <h1 class="hero-title">Mikrotik RouterOS</h1>
+       <p>Pelajari konfigurasi router Mikrotik dari dasar hingga tingkat lanjut dengan materi komprehensif dan praktik langsung.</p>
+      </div>
+      <div class="progress-section">
+       <div class="progress-header"><span>Progress Mikrotik</span> <span style="color: #60a5fa; font-weight: 700;" id="mikrotik-progress">0/5 Bab</span>
+       </div>
+       <div class="progress-bar-container">
+        <div class="progress-bar" id="mikrotik-bar" style="width: 0%"></div>
+       </div>
+      </div>
+      <div id="mikrotik-list"></div>
+     </div>
+    </section><!-- DEBIAN PAGE -->
+    <section id="debian" class="page-section">
+     <div class="container">
+      <div class="hero-section"><span class="badge">💻 Materi Debian</span>
+       <h1 class="hero-title">Debian Server</h1>
+       <p>Kuasai administrasi server Linux Debian dengan materi lengkap mulai dari Web Server hingga Proxy Server.</p>
+      </div>
+      <div class="progress-section">
+       <div class="progress-header"><span>Progress Debian</span> <span style="color: #ec4899; font-weight: 700;" id="debian-progress">0/8 Bab</span>
+       </div>
+       <div class="progress-bar-container">
+        <div class="progress-bar" id="debian-bar" style="background: linear-gradient(90deg, #ec4899 0%, #a855f7 100%); width: 0%"></div>
+       </div>
+      </div>
+      <div id="debian-list"></div>
+     </div>
+    </section><!-- GAMES PAGE -->
+    <section id="games" class="page-section">
+     <div class="container">
+      <div class="hero-section"><span class="badge">🎮 Mini Games</span>
+       <h1 class="hero-title">Mini Games Bonus</h1>
+       <p>Asah kemampuan jaringan Anda dengan 8 mini games interaktif yang seru dan menantang!</p>
+      </div>
+      <div class="stats-grid">
+       <div class="stat-box">
+        <div class="stat-number" id="total-score">
+         0
+        </div>
+        <div class="stat-label">
+         Total Skor
+        </div>
+       </div>
+       <div class="stat-box">
+        <div class="stat-number" id="games-played">
+         0
+        </div>
+        <div class="stat-label">
+         Games Dimainkan
+        </div>
+       </div>
+       <div class="stat-box">
+        <div class="stat-number" id="best-streak">
+         0
+        </div>
+        <div class="stat-label">
+         Best Streak
+        </div>
+       </div>
+       <div class="stat-box">
+        <div class="stat-number">
+         8
+        </div>
+        <div class="stat-label">
+         Total Games
+        </div>
+       </div>
+      </div>
+      <div class="games-grid" id="games-grid"></div>
+     </div>
+    </section><!-- PROGRESS PAGE -->
+    <section id="progress" class="page-section">
+     <div class="container">
+      <div class="hero-section"><span class="badge">📊 Statistik</span>
+       <h1 class="hero-title">Progress Belajar</h1>
+       <p>Pantau kemajuan pembelajaran Anda secara real-time</p>
+      </div>
+      <div class="card" style="text-align: center; margin-bottom: 2rem;">
+       <h2>🏆 Progress Keseluruhan</h2>
+       <div style="display: flex; justify-content: center; margin: 2rem 0;">
+        <svg style="width: 200px; height: 200px; transform: rotate(-90deg);"><circle cx="100" cy="100" r="90" stroke="#334155" stroke-width="12" fill="none" /> <circle id="progress-circle" cx="100" cy="100" r="90" stroke="#60a5fa" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="565" stroke-dashoffset="565" />
+        </svg>
+        <div style="position: absolute; margin-top: 40px;">
+         <div style="font-size: 3rem; font-weight: 800; color: #60a5fa;" id="overall-percent">
+          0%
+         </div>
+        </div>
+       </div>
+       <p id="overall-detail">0 dari 13 bab selesai</p>
+      </div>
+      <div class="cards-grid">
+       <div class="card">
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+         <div style="width: 48px; height: 48px; background: rgba(59, 130, 246, 0.2); border-radius: 0.75rem; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+          🌐
+         </div>
+         <div>
+          <h3>Mikrotik RouterOS</h3>
+          <p style="color: #94a3b8; margin: 0; font-size: 0.875rem;" id="progress-mikrotik-detail">0/5 Bab Selesai</p>
+         </div>
+        </div>
+        <div class="progress-bar-container">
+         <div class="progress-bar" id="progress-mikrotik-bar" style="width: 0%"></div>
+        </div>
+        <div id="progress-mikrotik-list" style="margin-top: 1rem;"></div>
+       </div>
+       <div class="card">
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+         <div style="width: 48px; height: 48px; background: rgba(236, 72, 153, 0.2); border-radius: 0.75rem; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+          🐧
+         </div>
+         <div>
+          <h3>Debian Server</h3>
+          <p style="color: #94a3b8; margin: 0; font-size: 0.875rem;" id="progress-debian-detail">0/8 Bab Selesai</p>
+         </div>
+        </div>
+        <div class="progress-bar-container">
+         <div class="progress-bar" id="progress-debian-bar" style="background: linear-gradient(90deg, #ec4899 0%, #a855f7 100%); width: 0%"></div>
+        </div>
+        <div id="progress-debian-list" style="margin-top: 1rem;"></div>
+       </div>
+      </div>
+      <div class="card" style="margin: 2rem 0;">
+       <h3>🎮 Statistik Mini Games</h3>
+       <div class="stats-grid">
+        <div class="stat-box">
+         <div class="stat-number" id="stats-score">
+          0
+         </div>
+         <div class="stat-label">
+          Total Skor
+         </div>
+        </div>
+        <div class="stat-box">
+         <div class="stat-number" id="stats-games">
+          0
+         </div>
+         <div class="stat-label">
+          Games Dimainkan
+         </div>
+        </div>
+        <div class="stat-box">
+         <div class="stat-number" id="stats-correct">
+          0
+         </div>
+         <div class="stat-label">
+          Jawaban Benar
+         </div>
+        </div>
+        <div class="stat-box">
+         <div class="stat-number" id="stats-streak">
+          0
+         </div>
+         <div class="stat-label">
+          Best Streak
+         </div>
+        </div>
+       </div>
+      </div>
+      <div style="text-align: center;"><button class="btn" id="reset-btn" style="background: rgba(239, 68, 68, 0.2); color: #ef4444; border: 2px solid rgba(239, 68, 68, 0.5); padding: 0.75rem 2rem;">🗑️ Reset Semua Progress</button>
+       <div id="reset-confirm" class="reset-warning"><span>Yakin ingin reset semua progress?</span> <button id="confirm-reset" class="btn" style="background: #ef4444; color: white;">Ya, Reset</button> <button id="cancel-reset" class="btn" style="background: #64748b; color: white;">Batal</button>
+       </div>
+      </div>
+     </div>
+    </section>
+   </main><!-- Footer -->
+   <footer>
+    <p>© 2026 Pembelajaran TKJ • SMK — Created by <span style="color: #60a5fa; font-weight: 600;">Tiara Bunga Fanesya</span></p>
+   </footer><!-- Material Modal -->
+   <div id="material-modal" class="modal">
+    <div class="modal-overlay"></div>
+    <div class="modal-content-wrapper">
+     <div class="modal-box">
+      <div class="modal-header">
+       <h2 id="modal-title" style="margin: 0;">Judul Materi</h2><button class="btn-close" id="modal-close">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer"><button class="btn btn-success" id="btn-complete" style="flex: 1;">✅ Tandai Selesai</button> <button class="btn" id="btn-close-footer" style="flex: 1; background: #64748b; color: white;">Tutup</button>
+      </div>
+     </div>
+    </div>
+   </div><!-- Game Modal -->
+   <div id="game-modal" class="modal">
+    <div class="modal-overlay"></div>
+    <div class="modal-content-wrapper">
+     <div class="modal-box">
+      <div class="modal-header">
+       <h2 id="game-title" style="margin: 0;">Game Title</h2><button class="btn-close" id="game-modal-close">✕</button>
+      </div>
+      <div class="modal-body" id="game-content"></div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    // ==================== DATA ====================
+    const mikrotikChapters = [
+      {
+        id: 'mikrotik-1',
+        title: 'BAB 1: Pengenalan Mikrotik & Router',
+        content: `
+          <div style="line-height: 1.8;">
+            <div style="background: rgba(59, 130, 246, 0.1); border-left: 4px solid #60a5fa; padding: 1rem; margin-bottom: 2rem; border-radius: 0.5rem;">
+              <h4 style="color: #60a5fa; margin-top: 0;">📌 Tujuan Pembelajaran</h4>
+              <p>Memahami konsep dasar Mikrotik, sejarah perkembangan, dan peran router dalam jaringan komputer modern.</p>
+            </div>
+
+            <h3 style="color: #60a5fa; margin-top: 2rem;">1.1 Apa itu Mikrotik?</h3>
+            <p>Mikrotik adalah perusahaan yang berbasis di Latvia yang didirikan pada tahun 1996 oleh John Trully dan Arnis Riekstins. Mikrotik mengembangkan RouterOS, sebuah sistem operasi berbasis Linux yang dirancang khusus untuk router dan perangkat jaringan. RouterOS dapat diinstal pada PC biasa atau menggunakan hardware khusus yang disebut RouterBoard.</p>
+            
+            <p>Keunggulan Mikrotik dibandingkan router konvensional adalah fleksibilitasnya yang tinggi, fitur yang sangat lengkap, serta harga yang relatif terjangkau. Mikrotik mendukung berbagai protokol routing seperti OSPF, BGP, RIP, serta fitur keamanan seperti Firewall, VPN, dan Hotspot management. Dengan lebih dari 200 fitur yang tersedia, Mikrotik menawarkan solusi networking yang komprehensif untuk berbagai kebutuhan bisnis dari skala kecil hingga enterprise.</p>
+
+            <h3 style="color: #60a5fa;">1.2 Sejarah dan Perkembangan Mikrotik</h3>
+            <p>Pada awalnya, Mikrotik dikembangkan sebagai solusi wireless ISP di negara-negara berkembang. Seiring waktu, Mikrotik berkembang menjadi platform router yang lengkap dengan berbagai fitur enterprise. Perjalanan inovasi Mikrotik menunjukkan komitmen mereka dalam menghadirkan teknologi networking yang terdepan dan terjangkau.</p>
+            
+            <ul>
+              <li><strong>1996:</strong> Mikrotik didirikan di Latvia oleh John Trully dan Arnis Riekstins</li>
+              <li><strong>1997:</strong> RouterOS versi pertama dirilis sebagai solusi ISP wireless</li>
+              <li><strong>2002:</strong> RouterBoard pertama diproduksi dengan prosesor powerful</li>
+              <li><strong>2006:</strong> Fitur Hotspot dan User Manager diperkenalkan untuk billing</li>
+              <li><strong>2010:</strong> Cloud Core Router (CCR) diluncurkan untuk performance tinggi</li>
+              <li><strong>2015:</strong> Mikrotik mencapai 1 juta router terjual di seluruh dunia</li>
+              <li><strong>2018:</strong> RouterOS v6.42 dengan fitur keamanan enhanced</li>
+              <li><strong>2020:</strong> RouterOS v7 dengan arsitektur baru dan performance improvement</li>
+              <li><strong>2023:</strong> Mikrotik menjadi top choice untuk ISP dan enterprise worldwide</li>
+            </ul>
+
+            <h3 style="color: #60a5fa;">1.3 Komponen Utama Mikrotik</h3>
+            <p>Sistem Mikrotik terdiri dari beberapa komponen utama yang bekerja bersama untuk memberikan solusi networking yang lengkap dan powerful:</p>
+            
+            <div style="background: rgba(30, 41, 59, 0.5); padding: 1rem; border-radius: 0.75rem; margin-bottom: 1rem;">
+              <strong style="color: #06b6d4;">RouterOS</strong><br>
+              <span style="color: #cbd5e1; font-size: 0.9rem;">Sistem operasi berbasis Linux dengan kernel yang dimodifikasi khusus untuk kebutuhan routing, switching, dan networking. RouterOS menyediakan stabilitas tinggi dengan uptime 24/7 dan dapat menangani jutaan paket per detik.</span>
+            </div>
+
+            <div style="background: rgba(30, 41, 59, 0.5); padding: 1rem; border-radius: 0.75rem; margin-bottom: 1rem;">
+              <strong style="color: #06b6d4;">RouterBoard</strong><br>
+              <span style="color: #cbd5e1; font-size: 0.9rem;">Hardware khusus yang dirancang oleh Mikrotik untuk menjalankan RouterOS dengan performa optimal. RouterBoard menggunakan prosesor ARM yang efisien dan dapat bertahan dalam kondisi ekstrem.</span>
+            </div>
+
+            <div style="background: rgba(30, 41, 59, 0.5); padding: 1rem; border-radius: 0.75rem; margin-bottom: 1rem;">
+              <strong style="color: #06b6d4;">Winbox</strong><br>
+              <span style="color: #cbd5e1; font-size: 0.9rem;">Aplikasi GUI (Graphical User Interface) untuk konfigurasi Mikrotik secara visual. Winbox tersedia untuk Windows, Linux, dan macOS, memudahkan administrator dalam mengelola router.</span>
+            </div>
+
+            <h3 style="color: #60a5fa;">1.4 Arsitektur RouterOS</h3>
+            <p>RouterOS dibangun dengan arsitektur modular yang memungkinkan pengguna untuk mengaktifkan atau menonaktifkan fitur sesuai kebutuhan. Arsitektur ini terdiri dari beberapa layer:</p>
+            <ul>
+              <li><strong>Kernel Layer:</strong> Mengelola resource sistem dan multiprocessing</li>
+              <li><strong>Driver Layer:</strong> Mengatur komunikasi dengan hardware network interface</li>
+              <li><strong>Protocol Layer:</strong> Implementasi berbagai protokol routing dan networking</li>
+              <li><strong>Application Layer:</strong> Layanan seperti DHCP, DNS, Firewall, dan lainnya</li>
+            </ul>
+
+            <h3 style="color: #60a5fa;">1.5 Tipe-Tipe RouterBoard</h3>
+            <p>Mikrotik menawarkan berbagai tipe RouterBoard untuk kebutuhan yang berbeda:</p>
+            <ul>
+              <li><strong>RB750Gr3:</strong> Entry-level 5 port gigabit, cocok untuk SOHO dan wireless ISP</li>
+              <li><strong>RB2011UiAS:</strong> 5 port gigabit + 5 port fast ethernet dengan LCD, cocok untuk kantor kecil</li>
+              <li><strong>RB3011UAS:</strong> 10 port gigabit dengan SFP, untuk medium enterprise</li>
+              <li><strong>CCR1072-1G-8S+:</strong> 1 port 1G + 8 port 10G SFP+, untuk data center dan ISP backbone</li>
+              <li><strong>hAP ac:</strong> All-in-one access point router dengan wireless AC</li>
+            </ul>
+
+            <h3 style="color: #60a5fa;">1.6 Studi Kasus: Implementasi Mikrotik di Warnet</h3>
+            <div style="background: rgba(30, 41, 59, 0.5); padding: 1rem; border-radius: 0.75rem;">
+              <p><strong>Skenario:</strong> Sebuah warnet dengan 20 komputer client membutuhkan sistem manajemen bandwidth dan pembatasan akses internet. Sebelumnya mereka menggunakan router biasa yang sering overload dan tidak bisa membatasi situs tertentu.</p>
+              
+              <p><strong>Analisis Masalah:</strong></p>
+              <ul>
+                <li>Bandwidth tersisa untuk user akhir hanya 10-20% karena tidak ada QoS</li>
+                <li>Banyak client mengakses streaming video bersamaan</li>
+                <li>Tidak ada kontrol akses ke situs-situs tertentu</li>
+                <li>Sulit melakukan billing dan monitoring penggunaan per client</li>
+              </ul>
+
+              <p><strong>Solusi dengan Mikrotik:</strong></p>
+              <ol>
+                <li>Menggunakan RouterBoard RB2011UiAS sebagai gateway utama untuk handling multiple interface</li>
+                <li>Konfigurasi Queue Tree untuk membagi bandwidth 4 Mbps × 20 PC = 200 Kbps per PC</li>
+                <li>Implementasi Hotspot dengan voucher system untuk billing dan autentikasi</li>
+                <li>Firewall rules untuk memblokir situs gaming dan streaming (hanya saat jam tertentu)</li>
+                <li>Monitoring traffic menggunakan Graphing dan logging untuk analisis penggunaan</li>
+                <li>DHCP server untuk otomatis assign IP ke semua client PC</li>
+                <li>DNS redirect untuk menampilkan login page hotspot</li>
+              </ol>
+
+              <p><strong>Implementasi Detail:</strong></p>
+              <p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; font-size: 0.85rem;">
+/queue tree add name=Download packet-mark="" parent=global-out max-limit=4M<br>
+/queue tree add name=UploadLimit packet-mark="" parent=global-in max-limit=1M<br>
+/ip firewall filter add chain=forward src-address=192.168.1.0/24 \\<br>
+protocol=tcp dst-port=80 action=drop<br>
+/ip hotspot user add name=voucher1 password=pass1
+              </p>
+
+              <p><strong>Hasil yang Dicapai:</strong></p>
+              <ul>
+                <li>✅ Bandwidth terdistribusi merata dengan QoS yang adil</li>
+                <li>✅ Kecepatan internet per client stabil di 200 Kbps</li>
+                <li>✅ Akses internet terkontrol dengan pembatasan situs</li>
+                <li>✅ Operator dapat memantau penggunaan internet secara real-time melalui Winbox</li>
+                <li>✅ Sistem billing otomatis dengan voucher prepaid</li>
+                <li>✅ ROI meningkat 30% dalam 3 bulan pertama</li>
+              </ul>
+
+              <p><strong>Pembelajaran Penting:</strong> Implementasi Mikrotik yang tepat dapat meningkatkan efisiensi warnet hingga 3x lipat dan memberikan pengalaman user yang jauh lebih baik dibanding router biasa.</p>
+            </div>
+
+            <h3 style="color: #60a5fa;">1.7 Alasan Memilih Mikrotik</h3>
+            <ul>
+              <li><strong>Harga:</strong> Jauh lebih affordable dibanding vendor enterprise lain (Cisco, Juniper)</li>
+              <li><strong>Fitur:</strong> Lebih dari 200 fitur advanced dalam satu box</li>
+              <li><strong>Komunitas:</strong> Komunitas user besar dan support forum aktif</li>
+              <li><strong>Skalabilitas:</strong> Dari SOHO hingga data center backbone</li>
+              <li><strong>Stability:</strong> Uptime 99.99% proven di production network</li>
+              <li><strong>Support:</strong> Professional support dan training tersedia</li>
+            </ul>
+
+            <div style="background: rgba(16, 185, 129, 0.1); border-left: 4px solid #10b981; padding: 1rem; margin-top: 2rem; border-radius: 0.5rem;">
+              <h4 style="color: #10b981; margin-top: 0;">✅ Ringkasan</h4>
+              <ul>
+                <li>Mikrotik adalah sistem router berbasis Linux yang powerful dan terjangkau</li>
+                <li>RouterOS adalah sistem operasi, RouterBoard adalah hardware-nya</li>
+                <li>Mikrotik cocok untuk berbagai skala jaringan dari SOHO hingga enterprise</li>
+                <li>Lebih dari 200 fitur tersedia untuk berbagai kebutuhan networking</li>
+                <li>Implementasi yang tepat dapat meningkatkan efisiensi jaringan hingga 3x lipat</li>
+              </ul>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'mikrotik-2',
+        title: 'BAB 2: Konfigurasi Dasar Mikrotik',
+        content: `<div style="line-height: 1.8;">
+            <div style="background: rgba(59, 130, 246, 0.1); border-left: 4px solid #60a5fa; padding: 1rem; margin-bottom: 2rem; border-radius: 0.5rem;">
+              <h4 style="color: #60a5fa; margin-top: 0;">📌 Tujuan Pembelajaran</h4>
+              <p>Menguasai konfigurasi dasar Mikrotik meliputi IP Address, Gateway, DNS, dan NAT untuk koneksi internet.</p>
+            </div>
+
+            <h3 style="color: #60a5fa;">2.1 Topologi Jaringan Dasar</h3>
+            <p>Sebelum melakukan konfigurasi, kita perlu memahami topologi jaringan yang akan dibangun. Topologi dasar terdiri dari internet → modem ISP → Mikrotik Router → switch → client PC.</p>
+
+            <h3 style="color: #60a5fa;">2.2 Konfigurasi IP Address</h3>
+            <p>Langkah pertama adalah memberikan IP Address pada interface Mikrotik. Ada dua interface yang perlu dikonfigurasi:</p>
+            
+            <p><strong>Interface WAN (ether1):</strong> IP Address dari ISP (contoh: 192.168.1.2/24)</p>
+            <p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; overflow-x: auto;">/ip address add address=192.168.1.2/24 interface=ether1</p>
+
+            <p><strong>Interface LAN (ether2):</strong> IP Address untuk jaringan lokal (contoh: 10.10.10.1/24)</p>
+            <p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; overflow-x: auto;">/ip address add address=10.10.10.1/24 interface=ether2</p>
+
+            <h3 style="color: #60a5fa;">2.3 Konfigurasi Gateway</h3>
+            <p>Gateway adalah alamat IP router ISP yang menjadi pintu keluar ke internet. Konfigurasi default route:</p>
+            <p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; overflow-x: auto;">/ip route add dst-address=0.0.0.0/0 gateway=192.168.1.1</p>
+
+            <h3 style="color: #60a5fa;">2.4 Konfigurasi DNS</h3>
+            <p>DNS Server diperlukan untuk menerjemahkan nama domain menjadi IP Address. Konfigurasi DNS:</p>
+            <p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; overflow-x: auto;">/ip dns set servers=8.8.8.8,8.8.4.4 allow-remote-requests=yes</p>
+
+            <h3 style="color: #60a5fa;">2.5 Konfigurasi NAT</h3>
+            <p>NAT diperlukan agar client di jaringan lokal dapat mengakses internet. Konfigurasi Masquerade NAT:</p>
+            <p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; overflow-x: auto;">/ip firewall nat add chain=srcnat out-interface=ether1 action=masquerade</p>
+
+            <div style="background: rgba(16, 185, 129, 0.1); border-left: 4px solid #10b981; padding: 1rem; margin-top: 2rem; border-radius: 0.5rem;">
+              <h4 style="color: #10b981; margin-top: 0;">✅ Ringkasan</h4>
+              <ul>
+                <li>Konfigurasi IP Address pada interface WAN dan LAN</li>
+                <li>Gateway mengarahkan traffic ke internet melalui router ISP</li>
+                <li>DNS Server menerjemahkan nama domain ke IP Address</li>
+                <li>NAT Masquerade memungkinkan multiple client share satu IP publik</li>
+              </ul>
+            </div>
+          </div>`
+      },
+      {
+        id: 'mikrotik-3',
+        title: 'BAB 3: DHCP Server pada Mikrotik',
+        content: `<div style="line-height: 1.8;"><div style="background: rgba(59, 130, 246, 0.1); border-left: 4px solid #60a5fa; padding: 1rem; margin-bottom: 2rem; border-radius: 0.5rem;"><h4 style="color: #60a5fa; margin-top: 0;">📌 Tujuan Pembelajaran</h4><p>Memahami dan mengimplementasikan DHCP Server untuk distribusi IP Address otomatis ke client.</p></div><h3 style="color: #60a5fa;">3.1 Apa itu DHCP?</h3><p>DHCP (Dynamic Host Configuration Protocol) adalah protokol yang memungkinkan server memberikan konfigurasi jaringan secara otomatis kepada client. Dengan DHCP, administrator tidak perlu mengkonfigurasi IP Address secara manual pada setiap komputer.</p><p>Informasi yang diberikan DHCP Server meliputi: IP Address, Subnet Mask, Default Gateway, DNS Server, dan Lease Time.</p><h3 style="color: #60a5fa;">3.2 Proses DHCP (DORA)</h3><p>Proses pemberian IP Address melalui DHCP dikenal dengan istilah DORA:</p><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;"><div style="background: rgba(30, 41, 59, 0.5); padding: 1rem; border-radius: 0.75rem;"><strong style="color: #06b6d4;">1. Discover</strong><br><span style="font-size: 0.9rem;">Client mengirim broadcast untuk mencari DHCP Server di jaringan.</span></div><div style="background: rgba(30, 41, 59, 0.5); padding: 1rem; border-radius: 0.75rem;"><strong style="color: #06b6d4;">2. Offer</strong><br><span style="font-size: 0.9rem;">Server merespons dengan menawarkan IP Address yang tersedia.</span></div><div style="background: rgba(30, 41, 59, 0.5); padding: 1rem; border-radius: 0.75rem;"><strong style="color: #06b6d4;">3. Request</strong><br><span style="font-size: 0.9rem;">Client meminta IP Address yang ditawarkan server.</span></div><div style="background: rgba(30, 41, 59, 0.5); padding: 1rem; border-radius: 0.75rem;"><strong style="color: #06b6d4;">4. Acknowledge</strong><br><span style="font-size: 0.9rem;">Server mengkonfirmasi dan client dapat menggunakan IP tersebut.</span></div></div><h3 style="color: #60a5fa;">3.3 Konfigurasi DHCP Server</h3><p><strong>Langkah 1: Buat IP Pool</strong></p><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; overflow-x: auto;">/ip pool add name=dhcp-pool ranges=10.10.10.100-10.10.10.200</p><p><strong>Langkah 2: Buat DHCP Network</strong></p><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; overflow-x: auto;">/ip dhcp-server network add address=10.10.10.0/24 gateway=10.10.10.1 dns-server=8.8.8.8</p><p><strong>Langkah 3: Buat DHCP Server</strong></p><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; overflow-x: auto;">/ip dhcp-server add name=dhcp1 interface=ether2 address-pool=dhcp-pool lease-time=1d disabled=no</p><div style="background: rgba(16, 185, 129, 0.1); border-left: 4px solid #10b981; padding: 1rem; margin-top: 2rem; border-radius: 0.5rem;"><h4 style="color: #10b981; margin-top: 0;">✅ Ringkasan</h4><ul><li>DHCP otomatisasi pemberian IP Address ke client</li><li>Proses DORA: Discover, Offer, Request, Acknowledge</li><li>Static Lease untuk device yang membutuhkan IP tetap</li><li>Lease Time menentukan berapa lama IP valid digunakan</li></ul></div></div>`
+      },
+      {
+        id: 'mikrotik-4',
+        title: 'BAB 4: Firewall Mikrotik',
+        content: `<div style="line-height: 1.8;"><div style="background: rgba(59, 130, 246, 0.1); border-left: 4px solid #60a5fa; padding: 1rem; margin-bottom: 2rem; border-radius: 0.5rem;"><h4 style="color: #60a5fa; margin-top: 0;">📌 Tujuan Pembelajaran</h4><p>Memahami konsep firewall dan mengimplementasikan aturan keamanan untuk melindungi jaringan.</p></div><h3 style="color: #60a5fa;">4.1 Konsep Firewall</h3><p>Firewall adalah sistem keamanan yang mengontrol lalu lintas jaringan berdasarkan aturan yang telah ditentukan. Firewall Mikrotik bekerja pada layer 3 dan 4 OSI model, memeriksa setiap paket data yang melewati router.</p><h3 style="color: #60a5fa;">4.2 Firewall Chains</h3><p>Mikrotik firewall memiliki beberapa chain utama:</p><div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin: 1rem 0;"><div style="background: rgba(30, 41, 59, 0.5); padding: 1rem; border-radius: 0.75rem;"><strong style="color: #06b6d4;">INPUT</strong><br><span style="font-size: 0.9rem;">Traffic yang ditujukan ke router itu sendiri</span></div><div style="background: rgba(30, 41, 59, 0.5); padding: 1rem; border-radius: 0.75rem;"><strong style="color: #06b6d4;">OUTPUT</strong><br><span style="font-size: 0.9rem;">Traffic yang berasal dari router</span></div><div style="background: rgba(30, 41, 59, 0.5); padding: 1rem; border-radius: 0.75rem;"><strong style="color: #06b6d4;">FORWARD</strong><br><span style="font-size: 0.9rem;">Traffic yang melewati router</span></div></div><h3 style="color: #60a5fa;">4.3 Firewall Actions</h3><ul><li><strong>accept:</strong> Mengizinkan paket melewati firewall</li><li><strong>drop:</strong> Membuang paket tanpa notifikasi</li><li><strong>reject:</strong> Membuang paket dengan mengirim notifikasi error</li><li><strong>log:</strong> Mencatat paket ke log system</li></ul><h3 style="color: #60a5fa;">4.4 Firewall Best Practices</h3><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; font-size: 0.85rem; overflow-x: auto;">/ip firewall filter add chain=input connection-state=established,related action=accept<br>/ip firewall filter add chain=input connection-state=invalid action=drop<br>/ip firewall filter add chain=input protocol=icmp action=accept</p><div style="background: rgba(16, 185, 129, 0.1); border-left: 4px solid #10b981; padding: 1rem; margin-top: 2rem; border-radius: 0.5rem;"><h4 style="color: #10b981; margin-top: 0;">✅ Ringkasan</h4><ul><li>Firewall melindungi jaringan dengan memfilter traffic</li><li>Chain: INPUT (ke router), FORWARD (melewati router), OUTPUT (dari router)</li><li>Address List memudahkan pengelompokan IP/domain untuk filtering</li><li>Selalu terapkan principle of least privilege (default deny)</li></ul></div></div>`
+      },
+      {
+        id: 'mikrotik-5',
+        title: 'BAB 5: Wireless Network Mikrotik',
+        content: `<div style="line-height: 1.8;"><div style="background: rgba(59, 130, 246, 0.1); border-left: 4px solid #60a5fa; padding: 1rem; margin-bottom: 2rem; border-radius: 0.5rem;"><h4 style="color: #60a5fa; margin-top: 0;">📌 Tujuan Pembelajaran</h4><p>Menguasai konfigurasi wireless network pada Mikrotik termasuk Access Point, WDS, dan keamanan wireless.</p></div><h3 style="color: #60a5fa;">5.1 Konsep Wireless Network</h3><p>Wireless network atau jaringan nirkabel memungkinkan perangkat terhubung ke jaringan tanpa menggunakan kabel. Mikrotik mendukung berbagai standar wireless IEEE 802.11 (a/b/g/n/ac).</p><h3 style="color: #60a5fa;">5.2 Mode Wireless</h3><ul><li><strong>AP Bridge:</strong> Access Point mode</li><li><strong>Station:</strong> Client mode</li><li><strong>WDS:</strong> Wireless Distribution System</li><li><strong>Bridge:</strong> Point-to-Point link</li></ul><h3 style="color: #60a5fa;">5.3 Konfigurasi Access Point</h3><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; font-size: 0.85rem; overflow-x: auto;">/interface wireless set wlan1 mode=ap-bridge ssid="TKJ-WiFi" frequency=2437 band=2ghz-b/g/n disabled=no</p><h3 style="color: #60a5fa;">5.4 Keamanan Wireless dengan WPA2</h3><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; font-size: 0.85rem; overflow-x: auto;">/interface wireless security-profiles add name=wpa2-profile mode=dynamic-keys authentication-types=wpa2-psk wpa2-pre-shared-key="password123"</p><h3 style="color: #60a5fa;">5.5 Access List (MAC Filtering)</h3><p>Membatasi akses wireless berdasarkan MAC Address meningkatkan keamanan jaringan.</p><div style="background: rgba(16, 185, 129, 0.1); border-left: 4px solid #10b981; padding: 1rem; margin-top: 2rem; border-radius: 0.5rem;"><h4 style="color: #10b981; margin-top: 0;">✅ Ringkasan</h4><ul><li>AP Bridge mode untuk membuat Access Point</li><li>WPA2-PSK adalah standar keamanan wireless yang direkomendasikan</li><li>Access List untuk MAC filtering tambahan keamanan</li><li>WDS memperluas jangkauan wireless tanpa kabel</li></ul></div></div>`
+      }
+    ];
+
+    const debianChapters = [
+      {
+        id: 'debian-1',
+        title: 'BAB 1: Dasar-Dasar Debian',
+        content: `<div style="line-height: 1.8;"><div style="background: rgba(236, 72, 153, 0.1); border-left: 4px solid #ec4899; padding: 1rem; margin-bottom: 2rem; border-radius: 0.5rem;"><h4 style="color: #ec4899; margin-top: 0;">📌 Tujuan Pembelajaran</h4><p>Memahami sistem operasi Debian Linux, instalasi, dan perintah dasar administrasi sistem.</p></div><h3 style="color: #ec4899;">1.1 Apa itu Debian?</h3><p>Debian adalah salah satu distribusi Linux tertua dan paling stabil. Didirikan oleh Ian Murdock pada tahun 1993, Debian menjadi basis bagi banyak distribusi Linux populer seperti Ubuntu, Linux Mint, dan Kali Linux.</p><h3 style="color: #ec4899;">1.2 Keunggulan Debian</h3><ul><li>Stabilitas tinggi - cocok untuk server production</li><li>Repository software terbesar dengan 59.000+ paket</li><li>Sistem package management APT yang powerful</li><li>Dukungan komunitas yang sangat aktif</li><li>100% free dan open source</li></ul><h3 style="color: #ec4899;">1.3 Perintah Dasar Linux</h3><p><strong>Navigasi dan File:</strong></p><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; font-size: 0.85rem; overflow-x: auto;">cd /var/www          # Pindah ke direktori<br>pwd                  # Tampilkan direktori saat ini<br>ls -la               # List file dengan detail<br>mkdir folder         # Buat direktori</p><h3 style="color: #ec4899;">1.4 Package Management dengan APT</h3><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; font-size: 0.85rem; overflow-x: auto;">sudo apt update      # Update daftar paket<br>sudo apt upgrade     # Upgrade semua paket<br>sudo apt install apache2  # Install paket</p><h3 style="color: #ec4899;">1.5 Manajemen User dan Permission</h3><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; font-size: 0.85rem; overflow-x: auto;">sudo adduser username    # Tambah user baru<br>sudo usermod -aG sudo username  # User ke group sudo<br>sudo chmod 755 file.sh   # Permission file</p><div style="background: rgba(16, 185, 129, 0.1); border-left: 4px solid #10b981; padding: 1rem; margin-top: 2rem; border-radius: 0.5rem;"><h4 style="color: #10b981; margin-top: 0;">✅ Ringkasan</h4><ul><li>Debian adalah distro Linux stabil untuk server</li><li>APT digunakan untuk manajemen paket</li><li>Permission mengatur akses ke file dan direktori</li><li>Konfigurasi jaringan ada di /etc/network/interfaces</li></ul></div></div>`
+      },
+      {
+        id: 'debian-2',
+        title: 'BAB 2: Web Server dengan Apache2',
+        content: `<div style="line-height: 1.8;"><div style="background: rgba(236, 72, 153, 0.1); border-left: 4px solid #ec4899; padding: 1rem; margin-bottom: 2rem; border-radius: 0.5rem;"><h4 style="color: #ec4899; margin-top: 0;">📌 Tujuan Pembelajaran</h4><p>Menginstal dan mengkonfigurasi Apache2 web server untuk hosting website.</p></div><h3 style="color: #ec4899;">2.1 Apa itu Apache?</h3><p>Apache HTTP Server adalah web server open source yang paling banyak digunakan di dunia. Apache mendukung berbagai fitur seperti virtual hosting, SSL/TLS, URL rewriting, dan modul tambahan.</p><h3 style="color: #ec4899;">2.2 Instalasi Apache2</h3><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; font-size: 0.85rem; overflow-x: auto;">sudo apt update<br>sudo apt install apache2 -y<br>sudo systemctl start apache2<br>sudo systemctl enable apache2</p><h3 style="color: #ec4899;">2.3 Virtual Host Configuration</h3><p>Virtual host memungkinkan satu server hosting multiple website. Direktori penting:</p><ul><li>/etc/apache2/sites-available/ - Konfigurasi virtual host</li><li>/var/www/html/ - Document root default</li><li>/var/log/apache2/ - Log files</li></ul><h3 style="color: #ec4899;">2.4 Instalasi PHP</h3><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; font-size: 0.85rem; overflow-x: auto;">sudo apt install php libapache2-mod-php php-mysql -y<br>sudo systemctl restart apache2</p><div style="background: rgba(16, 185, 129, 0.1); border-left: 4px solid #10b981; padding: 1rem; margin-top: 2rem; border-radius: 0.5rem;"><h4 style="color: #10b981; margin-top: 0;">✅ Ringkasan</h4><ul><li>Apache2 adalah web server paling populer</li><li>Virtual Host memungkinkan multiple website dalam satu server</li><li>Document root default di /var/www/html</li><li>PHP diperlukan untuk website dinamis</li></ul></div></div>`
+      },
+      {
+        id: 'debian-3',
+        title: 'BAB 3: Database MySQL & PHPMyAdmin',
+        content: `<div style="line-height: 1.8;"><div style="background: rgba(236, 72, 153, 0.1); border-left: 4px solid #ec4899; padding: 1rem; margin-bottom: 2rem; border-radius: 0.5rem;"><h4 style="color: #ec4899; margin-top: 0;">📌 Tujuan Pembelajaran</h4><p>Menginstal dan mengelola database MySQL/MariaDB dengan PHPMyAdmin.</p></div><h3 style="color: #ec4899;">3.1 MySQL vs MariaDB</h3><p>MariaDB adalah fork dari MySQL yang dikembangkan oleh pembuat asli MySQL. Keduanya hampir identik dalam penggunaan, tetapi MariaDB lebih open source friendly.</p><h3 style="color: #ec4899;">3.2 Instalasi MariaDB</h3><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; font-size: 0.85rem; overflow-x: auto;">sudo apt install mariadb-server mariadb-client -y<br>sudo systemctl start mariadb<br>sudo mysql_secure_installation</p><h3 style="color: #ec4899;">3.3 Perintah Dasar MySQL</h3><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; font-size: 0.85rem; overflow-x: auto;">sudo mysql -u root -p<br>CREATE DATABASE sekolah;<br>CREATE USER 'admin'@'localhost' IDENTIFIED BY 'password123';<br>GRANT ALL PRIVILEGES ON sekolah.* TO 'admin'@'localhost';</p><h3 style="color: #ec4899;">3.4 Instalasi PHPMyAdmin</h3><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; font-size: 0.85rem; overflow-x: auto;">sudo apt install phpmyadmin php-mbstring -y<br>sudo phpenmod mbstring<br>sudo systemctl restart apache2</p><div style="background: rgba(16, 185, 129, 0.1); border-left: 4px solid #10b981; padding: 1rem; margin-top: 2rem; border-radius: 0.5rem;"><h4 style="color: #10b981; margin-top: 0;">✅ Ringkasan</h4><ul><li>MariaDB adalah database server kompatibel dengan MySQL</li><li>mysql_secure_installation untuk keamanan dasar</li><li>PHPMyAdmin memudahkan manajemen database via web</li><li>Backup rutin sangat penting untuk keamanan data</li></ul></div></div>`
+      },
+      {
+        id: 'debian-4',
+        title: 'BAB 4: DNS Server dengan BIND9',
+        content: `<div style="line-height: 1.8;"><div style="background: rgba(236, 72, 153, 0.1); border-left: 4px solid #ec4899; padding: 1rem; margin-bottom: 2rem; border-radius: 0.5rem;"><h4 style="color: #ec4899; margin-top: 0;">📌 Tujuan Pembelajaran</h4><p>Mengkonfigurasi DNS Server menggunakan BIND9 untuk resolusi nama domain.</p></div><h3 style="color: #ec4899;">4.1 Konsep DNS</h3><p>DNS (Domain Name System) menerjemahkan nama domain menjadi IP Address. Tanpa DNS, kita harus mengingat IP Address untuk mengakses website.</p><h3 style="color: #ec4899;">4.2 Record Types</h3><ul><li><strong>A:</strong> IPv4 Address</li><li><strong>AAAA:</strong> IPv6 Address</li><li><strong>CNAME:</strong> Alias/Canonical name</li><li><strong>MX:</strong> Mail Exchange</li><li><strong>NS:</strong> Name Server</li></ul><h3 style="color: #ec4899;">4.3 Instalasi BIND9</h3><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; font-size: 0.85rem; overflow-x: auto;">sudo apt install bind9 bind9utils bind9-doc dnsutils -y<br>sudo systemctl start bind9<br>sudo systemctl enable bind9</p><h3 style="color: #ec4899;">4.4 Konfigurasi Zone File</h3><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; font-size: 0.85rem; overflow-x: auto;">sudo nano /etc/bind/db.tkj.local<br>$TTL 604800<br>@ IN SOA ns.tkj.local. admin.tkj.local. ...<br>@ IN A 192.168.1.100</p><div style="background: rgba(16, 185, 129, 0.1); border-left: 4px solid #10b981; padding: 1rem; margin-top: 2rem; border-radius: 0.5rem;"><h4 style="color: #10b981; margin-top: 0;">✅ Ringkasan</h4><ul><li>BIND9 adalah DNS server paling populer di Linux</li><li>Forward zone: domain ke IP, Reverse zone: IP ke domain</li><li>Selalu test konfigurasi sebelum restart service</li><li>nslookup dan dig untuk testing DNS</li></ul></div></div>`
+      },
+      {
+        id: 'debian-5',
+        title: 'BAB 5: Mail Server',
+        content: `<div style="line-height: 1.8;"><div style="background: rgba(236, 72, 153, 0.1); border-left: 4px solid #ec4899; padding: 1rem; margin-bottom: 2rem; border-radius: 0.5rem;"><h4 style="color: #ec4899; margin-top: 0;">📌 Tujuan Pembelajaran</h4><p>Membangun mail server dengan Postfix (SMTP) dan Dovecot (IMAP/POP3).</p></div><h3 style="color: #ec4899;">5.1 Komponen Mail Server</h3><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;"><div style="background: rgba(30, 41, 59, 0.5); padding: 1rem; border-radius: 0.75rem;"><strong style="color: #06b6d4;">MTA (Mail Transfer Agent)</strong><br><span style="font-size: 0.9rem;">Postfix - mengirim dan menerima email antar server (SMTP port 25/587)</span></div><div style="background: rgba(30, 41, 59, 0.5); padding: 1rem; border-radius: 0.75rem;"><strong style="color: #06b6d4;">MDA (Mail Delivery Agent)</strong><br><span style="font-size: 0.9rem;">Dovecot - menyimpan dan mengakses email (IMAP port 143, POP3 port 110)</span></div></div><h3 style="color: #ec4899;">5.2 Instalasi Postfix</h3><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; font-size: 0.85rem; overflow-x: auto;">sudo apt install postfix -y<br>sudo nano /etc/postfix/main.cf</p><h3 style="color: #ec4899;">5.3 Instalasi Dovecot</h3><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; font-size: 0.85rem; overflow-x: auto;">sudo apt install dovecot-core dovecot-imapd dovecot-pop3d -y<br>sudo systemctl restart postfix dovecot</p><h3 style="color: #ec4899;">5.4 Buat User Email</h3><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; font-size: 0.85rem; overflow-x: auto;">sudo adduser user1</p><div style="background: rgba(16, 185, 129, 0.1); border-left: 4px solid #10b981; padding: 1rem; margin-top: 2rem; border-radius: 0.5rem;"><h4 style="color: #10b981; margin-top: 0;">✅ Ringkasan</h4><ul><li>Postfix untuk mengirim/menerima email (SMTP)</li><li>Dovecot untuk akses email (IMAP/POP3)</li><li>User email = user sistem Linux</li><li>Maildir format lebih aman dari mbox</li></ul></div></div>`
+      },
+      {
+        id: 'debian-6',
+        title: 'BAB 6: FTP Server dengan ProFTPD',
+        content: `<div style="line-height: 1.8;"><div style="background: rgba(236, 72, 153, 0.1); border-left: 4px solid #ec4899; padding: 1rem; margin-bottom: 2rem; border-radius: 0.5rem;"><h4 style="color: #ec4899; margin-top: 0;">📌 Tujuan Pembelajaran</h4><p>Mengkonfigurasi FTP Server dengan ProFTPD untuk transfer file.</p></div><h3 style="color: #ec4899;">6.1 Instalasi ProFTPD</h3><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; font-size: 0.85rem; overflow-x: auto;">sudo apt install proftpd -y<br>sudo systemctl start proftpd</p><h3 style="color: #ec4899;">6.2 Konfigurasi Dasar</h3><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; font-size: 0.85rem; overflow-x: auto;">sudo nano /etc/proftpd/proftpd.conf<br>ServerName "TKJ FTP Server"<br>DefaultRoot ~</p><h3 style="color: #ec4899;">6.3 Buat User FTP</h3><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; font-size: 0.85rem; overflow-x: auto;">sudo adduser ftpuser --home /home/ftpuser --shell /bin/false<br>sudo systemctl restart proftpd</p><h3 style="color: #ec4899;">6.4 Keamanan FTP</h3><ul><li>DefaultRoot ~ - Limit user ke home directory</li><li>RootLogin off - Disable root login</li><li>MaxLoginAttempts 3 - Limit login attempts</li></ul><div style="background: rgba(16, 185, 129, 0.1); border-left: 4px solid #10b981; padding: 1rem; margin-top: 2rem; border-radius: 0.5rem;"><h4 style="color: #10b981; margin-top: 0;">✅ Ringkasan</h4><ul><li>ProFTPD adalah FTP server yang mudah dikonfigurasi</li><li>DefaultRoot ~ membatasi user ke home directory</li><li>Anonymous FTP untuk akses publik (hati-hati keamanan)</li><li>Pertimbangkan SFTP untuk keamanan lebih baik</li></ul></div></div>`
+      },
+      {
+        id: 'debian-7',
+        title: 'BAB 7: DHCP Server ISC',
+        content: `<div style="line-height: 1.8;"><div style="background: rgba(236, 72, 153, 0.1); border-left: 4px solid #ec4899; padding: 1rem; margin-bottom: 2rem; border-radius: 0.5rem;"><h4 style="color: #ec4899; margin-top: 0;">📌 Tujuan Pembelajaran</h4><p>Mengkonfigurasi DHCP Server menggunakan ISC DHCP untuk distribusi IP otomatis.</p></div><h3 style="color: #ec4899;">7.1 Instalasi ISC DHCP</h3><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; font-size: 0.85rem; overflow-x: auto;">sudo apt install isc-dhcp-server -y</p><h3 style="color: #ec4899;">7.2 Konfigurasi Interface</h3><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; font-size: 0.85rem; overflow-x: auto;">sudo nano /etc/default/isc-dhcp-server<br>INTERFACESv4="eth0"</p><h3 style="color: #ec4899;">7.3 Konfigurasi DHCP Pool</h3><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; font-size: 0.85rem; overflow-x: auto;">sudo nano /etc/dhcp/dhcpd.conf<br>subnet 192.168.1.0 netmask 255.255.255.0 {<br>    range 192.168.1.100 192.168.1.200;<br>    option routers 192.168.1.1;<br>}</p><h3 style="color: #ec4899;">7.4 Start Service</h3><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; font-size: 0.85rem; overflow-x: auto;">sudo systemctl start isc-dhcp-server<br>sudo systemctl enable isc-dhcp-server</p><div style="background: rgba(16, 185, 129, 0.1); border-left: 4px solid #10b981; padding: 1rem; margin-top: 2rem; border-radius: 0.5rem;"><h4 style="color: #10b981; margin-top: 0;">✅ Ringkasan</h4><ul><li>ISC DHCP adalah DHCP server standar di Linux</li><li>Range menentukan pool IP yang dibagikan</li><li>Reservation untuk IP statis berdasarkan MAC</li><li>Lease file mencatat semua IP yang diberikan</li></ul></div></div>`
+      },
+      {
+        id: 'debian-8',
+        title: 'BAB 8: Proxy Server dengan Squid',
+        content: `<div style="line-height: 1.8;"><div style="background: rgba(236, 72, 153, 0.1); border-left: 4px solid #ec4899; padding: 1rem; margin-bottom: 2rem; border-radius: 0.5rem;"><h4 style="color: #ec4899; margin-top: 0;">📌 Tujuan Pembelajaran</h4><p>Mengkonfigurasi Squid Proxy untuk caching, filtering, dan monitoring akses internet.</p></div><h3 style="color: #ec4899;">8.1 Fungsi Proxy Server</h3><ul><li><strong>Caching:</strong> Menyimpan konten yang sering diakses</li><li><strong>Filtering:</strong> Memblokir website tertentu</li><li><strong>Monitoring:</strong> Memantau aktivitas internet user</li></ul><h3 style="color: #ec4899;">8.2 Instalasi Squid</h3><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; font-size: 0.85rem; overflow-x: auto;">sudo apt install squid -y<br>sudo systemctl start squid<br>sudo systemctl enable squid</p><h3 style="color: #ec4899;">8.3 Konfigurasi Dasar</h3><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; font-size: 0.85rem; overflow-x: auto;">sudo nano /etc/squid/squid.conf<br>http_port 3128<br>acl localnet src 192.168.1.0/24</p><h3 style="color: #ec4899;">8.4 Content Filtering</h3><p style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; font-family: monospace; color: #10b981; font-size: 0.85rem; overflow-x: auto;">sudo nano /etc/squid/blocked-sites.txt<br>.facebook.com<br>.instagram.com</p><div style="background: rgba(16, 185, 129, 0.1); border-left: 4px solid #10b981; padding: 1rem; margin-top: 2rem; border-radius: 0.5rem;"><h4 style="color: #10b981; margin-top: 0;">✅ Ringkasan</h4><ul><li>Squid adalah proxy server populer untuk Linux</li><li>ACL mengontrol akses berdasarkan IP, domain, atau keyword</li><li>Transparent proxy tidak perlu setting di client</li><li>SARG untuk reporting dan analisis traffic</li></ul></div></div>`
+      }
+    ];
+
+    const gamesData = [
+      {
+        id: 'quiz',
+        name: 'Quiz Pilihan',
+        icon: '❓',
+        desc: 'Jawab pertanyaan pilihan ganda'
+      },
+      {
+        id: 'subnetting',
+        name: 'IP Subnetting',
+        icon: '🔢',
+        desc: 'Hitung subnet dan network address'
+      },
+      {
+        id: 'protocol',
+        name: 'Protocol Detective',
+        icon: '🔍',
+        desc: 'Identifikasi protocol dari deskripsi'
+      },
+      {
+        id: 'speed',
+        name: 'Speed Challenge',
+        icon: '⚡',
+        desc: 'Jawab secepat mungkin (30 detik)'
+      },
+      {
+        id: 'truefalse',
+        name: 'True or False',
+        icon: '✅',
+        desc: 'Tentukan pernyataan benar/salah'
+      },
+      {
+        id: 'config',
+        name: 'Config Challenge',
+        icon: '⚙️',
+        desc: 'Lengkapi perintah konfigurasi'
+      },
+      {
+        id: 'ipcalc',
+        name: 'IP Calculator',
+        icon: '🧮',
+        desc: 'Hitung aspek IP addressing'
+      },
+      {
+        id: 'marathon',
+        name: 'Marathon Mode',
+        icon: '🏃',
+        desc: 'Jawab sampai salah - no time limit!'
+      }
+    ];
+
+    // ==================== PROGRESS ====================
+    function getProgress() {
+      const saved = localStorage.getItem('tkj-progress');
+      return saved ? JSON.parse(saved) : {
+        mikrotik: [],
+        debian: [],
+        games: { score: 0, played: 0, correct: 0, streak: 0 }
+      };
+    }
+
+    function saveProgress(p) {
+      localStorage.setItem('tkj-progress', JSON.stringify(p));
+      updateAllProgress();
+    }
+
+    function updateAllProgress() {
+      const p = getProgress();
+      const mCompleted = p.mikrotik.length;
+      const dCompleted = p.debian.length;
+      const total = mCompleted + dCompleted;
+      const overall = Math.round((total / 13) * 100);
+
+      // Home
+      document.getElementById('home-progress').textContent = overall + '%';
+      document.getElementById('home-bar').style.width = overall + '%';
+
+      // Mikrotik
+      const mPercent = Math.round((mCompleted / 5) * 100);
+      document.getElementById('mikrotik-progress').textContent = mCompleted + '/5 Bab';
+      document.getElementById('mikrotik-bar').style.width = mPercent + '%';
+
+      // Debian
+      const dPercent = Math.round((dCompleted / 8) * 100);
+      document.getElementById('debian-progress').textContent = dCompleted + '/8 Bab';
+      document.getElementById('debian-bar').style.width = dPercent + '%';
+
+      // Progress page
+      document.getElementById('overall-percent').textContent = overall + '%';
+      document.getElementById('overall-detail').textContent = total + ' dari 13 bab selesai';
+      const circumference = 565;
+      const offset = circumference - (overall / 100) * circumference;
+      document.getElementById('progress-circle').style.strokeDashoffset = offset;
+
+      document.getElementById('progress-mikrotik-detail').textContent = mCompleted + '/5 Bab Selesai';
+      document.getElementById('progress-mikrotik-bar').style.width = mPercent + '%';
+      document.getElementById('progress-debian-detail').textContent = dCompleted + '/8 Bab Selesai';
+      document.getElementById('progress-debian-bar').style.width = dPercent + '%';
+
+      // Stats
+      document.getElementById('total-score').textContent = p.games.score;
+      document.getElementById('games-played').textContent = p.games.played;
+      document.getElementById('best-streak').textContent = p.games.streak;
+      document.getElementById('stats-score').textContent = p.games.score;
+      document.getElementById('stats-games').textContent = p.games.played;
+      document.getElementById('stats-correct').textContent = p.games.correct;
+      document.getElementById('stats-streak').textContent = p.games.streak;
+
+      renderChapters();
+    }
+
+    // ==================== PAGE NAVIGATION ====================
+    function showPage(pageId) {
+      document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.querySelector(`.nav-btn[data-page="${pageId}"]`).classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => showPage(btn.dataset.page));
+    });
+
+    document.querySelectorAll('[data-page="mikrotik"]').forEach(btn => {
+      btn.addEventListener('click', () => showPage('mikrotik'));
+    });
+
+    document.querySelectorAll('[data-page="debian"]').forEach(btn => {
+      btn.addEventListener('click', () => showPage('debian'));
+    });
+
+    // ==================== CHAPTERS ====================
+    function renderChapters() {
+      const p = getProgress();
+      
+      // Mikrotik
+      const mikList = document.getElementById('mikrotik-list');
+      mikList.innerHTML = mikrotikChapters.map((ch, i) => `
+        <div class="chapter-card">
+          <div class="chapter-title">
+            <div class="chapter-badge ${p.mikrotik.includes(ch.id) ? '' : 'incomplete'}">${p.mikrotik.includes(ch.id) ? '✓' : i+1}</div>
+            <h3 style="margin: 0;">${ch.title}</h3>
+          </div>
+          <p class="chapter-description">Klik untuk membaca materi dan tandai selesai</p>
+          <div class="chapter-btns">
+            <button class="btn" style="background: #3b82f6; color: white;" onclick="openMaterial('${ch.id}', 'mikrotik')">📖 Buka Materi</button>
+            <button class="btn" style="background: ${p.mikrotik.includes(ch.id) ? '#64748b' : '#10b981'}; color: white;" onclick="toggleComplete('${ch.id}', 'mikrotik')">
+              ${p.mikrotik.includes(ch.id) ? '↩️ Batal' : '✅ Tandai'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      // Debian
+      const debList = document.getElementById('debian-list');
+      debList.innerHTML = debianChapters.map((ch, i) => `
+        <div class="chapter-card">
+          <div class="chapter-title">
+            <div class="chapter-badge ${p.debian.includes(ch.id) ? '' : 'incomplete'}">${p.debian.includes(ch.id) ? '✓' : i+1}</div>
+            <h3 style="margin: 0;">${ch.title}</h3>
+          </div>
+          <p class="chapter-description">Klik untuk membaca materi dan tandai selesai</p>
+          <div class="chapter-btns">
+            <button class="btn" style="background: #ec4899; color: white;" onclick="openMaterial('${ch.id}', 'debian')">📖 Buka Materi</button>
+            <button class="btn" style="background: ${p.debian.includes(ch.id) ? '#64748b' : '#10b981'}; color: white;" onclick="toggleComplete('${ch.id}', 'debian')">
+              ${p.debian.includes(ch.id) ? '↩️ Batal' : '✅ Tandai'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openMaterial(id, type) {
+      const chapters = type === 'mikrotik' ? mikrotikChapters : debianChapters;
+      const ch = chapters.find(c => c.id === id);
+      if (!ch) return;
+
+      document.getElementById('modal-title').textContent = ch.title;
+      document.getElementById('modal-body').innerHTML = ch.content;
+      document.getElementById('material-modal').classList.add('active');
+    }
+
+    function toggleComplete(id, type) {
+      const p = getProgress();
+      const arr = p[type];
+      const idx = arr.indexOf(id);
+      if (idx > -1) arr.splice(idx, 1);
+      else arr.push(id);
+      saveProgress(p);
+    }
+
+    document.getElementById('modal-close').addEventListener('click', () => {
+      document.getElementById('material-modal').classList.remove('active');
+    });
+
+    document.getElementById('btn-close-footer').addEventListener('click', () => {
+      document.getElementById('material-modal').classList.remove('active');
+    });
+
+    document.querySelector('.modal-overlay').addEventListener('click', () => {
+      document.getElementById('material-modal').classList.remove('active');
+    });
+
+    // ==================== GAMES ====================
+    const gameGrid = document.getElementById('games-grid');
+    gameGrid.innerHTML = gamesData.map(g => `
+      <div class="game-card" onclick="startGame('${g.id}')">
+        <div class="game-icon">${g.icon}</div>
+        <div class="game-title">${g.name}</div>
+        <div class="game-desc">${g.desc}</div>
+      </div>
+    `).join('');
+
+    function startGame(gameId) {
+      const modal = document.getElementById('game-modal');
+      document.getElementById('game-title').textContent = gamesData.find(g => g.id === gameId).name;
+
+      if (gameId === 'quiz') startQuiz();
+      else if (gameId === 'subnetting') startSubnetting();
+      else if (gameId === 'protocol') startProtocol();
+      else if (gameId === 'speed') startSpeed();
+      else if (gameId === 'truefalse') startTrueFalse();
+      else if (gameId === 'config') startConfig();
+      else if (gameId === 'ipcalc') startIPCalc();
+      else if (gameId === 'marathon') startMarathon();
+
+      modal.classList.add('active');
+    }
+
+    function startQuiz() {
+      const questions = [
+        { q: 'Port default untuk SSH adalah?', opts: ['21', '22', '23', '25'], ans: 1 },
+        { q: 'Protocol untuk transfer file?', opts: ['HTTP', 'FTP', 'SMTP', 'DNS'], ans: 1 },
+        { q: 'Layer untuk IP Address di OSI?', opts: ['Layer 2', 'Layer 3', 'Layer 4', 'Layer 5'], ans: 1 },
+        { q: 'Subnet mask /24 sama dengan?', opts: ['255.255.0.0', '255.255.255.0', '255.255.255.128', '255.255.255.192'], ans: 1 },
+        { q: 'Port default HTTP?', opts: ['443', '8080', '80', '8000'], ans: 2 }
+      ];
+
+      let score = 0;
+      let qIndex = 0;
+
+      function showQuestion() {
+        if (qIndex >= questions.length) {
+          endGame(score, questions.length, 'quiz');
+          return;
+        }
+
+        const q = questions[qIndex];
+        document.getElementById('game-content').innerHTML = `
+          <div class="quiz-container">
+            <div class="quiz-question">
+              <h3 style="margin-bottom: 1.5rem;">Pertanyaan ${qIndex + 1}/${questions.length}</h3>
+              <p style="font-size: 1.125rem; margin-bottom: 1.5rem; color: #e2e8f0;">${q.q}</p>
+              <div class="quiz-options">
+                ${q.opts.map((opt, i) => `
+                  <button class="option-btn" onclick="selectOption(${i}, ${q.ans}, () => { ${qIndex}++; showQuestion(); })">
+                    ${opt}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      window.selectOption = (selected, correct, next) => {
+        if (selected === correct) {
+          score++;
+          document.querySelectorAll('.option-btn')[selected].classList.add('correct');
+          setTimeout(() => {
+            qIndex++;
+            showQuestion();
+          }, 1000);
+        } else {
+          document.querySelectorAll('.option-btn')[selected].classList.add('incorrect');
+          setTimeout(() => {
+            qIndex++;
+            showQuestion();
+          }, 1000);
+        }
+      };
+
+      showQuestion();
+    }
+
+    function startSubnetting() {
+      document.getElementById('game-content').innerHTML = `
+        <div style="line-height: 1.8;">
+          <p style="margin-bottom: 1rem;"><strong>Hitung network address dari 192.168.1.50/24</strong></p>
+          <input type="text" class="input-field" id="ans1" placeholder="Jawab: 192.168.1.0">
+          <button class="btn btn-primary" onclick="checkSubnetting()">Cek Jawaban</button>
+          <div id="result"></div>
+        </div>
+      `;
+    }
+
+    window.checkSubnetting = () => {
+      const ans = document.getElementById('ans1').value.trim();
+      const result = ans === '192.168.1.0' ? '✅ Benar!' : '❌ Salah! Jawaban: 192.168.1.0';
+      document.getElementById('result').innerHTML = `<p style="margin-top: 1rem; color: ${ans === '192.168.1.0' ? '#10b981' : '#ef4444'};">${result}</p>`;
+    };
+
+    function startProtocol() {
+      document.getElementById('game-content').innerHTML = `
+        <div style="line-height: 1.8;">
+          <p style="margin-bottom: 1rem;"><strong>Protocol untuk secure web browsing (port 443)?</strong></p>
+          <input type="text" class="input-field" id="ans2" placeholder="Jawab: HTTPS">
+          <button class="btn btn-primary" onclick="checkProtocol()">Cek Jawaban</button>
+          <div id="result2"></div>
+        </div>
+      `;
+    }
+
+    window.checkProtocol = () => {
+      const ans = document.getElementById('ans2').value.trim().toUpperCase();
+      const result = ans === 'HTTPS' ? '✅ Benar!' : '❌ Salah! Jawaban: HTTPS';
+      document.getElementById('result2').innerHTML = `<p style="margin-top: 1rem; color: ${ans === 'HTTPS' ? '#10b981' : '#ef4444'};">${result}</p>`;
+    };
+
+    function startSpeed() {
+      let timeLeft = 30;
+      let score = 0;
+      const questions = [
+        { q: 'Port SSH?', ans: '22' },
+        { q: 'Port HTTP?', ans: '80' },
+        { q: 'Port HTTPS?', ans: '443' },
+        { q: 'Port FTP?', ans: '21' },
+        { q: 'Port DNS?', ans: '53' }
+      ];
+      let qIdx = 0;
+
+      function showSpeedQ() {
+        if (qIdx >= questions.length || timeLeft <= 0) {
+          endGame(score, questions.length, 'speed');
+          return;
+        }
+
+        const q = questions[qIdx];
+        document.getElementById('game-content').innerHTML = `
+          <div style="text-align: center;">
+            <div style="font-size: 2rem; font-weight: 800; color: #ef4444; margin-bottom: 1rem;" id="timer">${timeLeft}s</div>
+            <p style="font-size: 1.25rem; margin-bottom: 1.5rem;">${q.q}</p>
+            <input type="text" class="input-field" id="speedAns" placeholder="Jawab" autofocus>
+            <button class="btn btn-primary" onclick="checkSpeed('${q.ans}')">Submit</button>
+          </div>
+        `;
+        document.getElementById('speedAns').focus();
+      }
+
+      window.checkSpeed = (correct) => {
+        const ans = document.getElementById('speedAns').value.trim();
+        if (ans === correct) score++;
+        qIdx++;
+        showSpeedQ();
+      };
+
+      const timer = setInterval(() => {
+        timeLeft--;
+        const timerEl = document.getElementById('timer');
+        if (timerEl) timerEl.textContent = timeLeft + 's';
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          endGame(score, questions.length, 'speed');
+        }
+      }, 1000);
+
+      showSpeedQ();
+    }
+
+    function startTrueFalse() {
+      const statements = [
+        { s: 'Router bekerja di Layer 3 OSI Model', ans: true },
+        { s: 'Subnet /30 memiliki 4 IP yang dapat digunakan untuk host', ans: false },
+        { s: 'DNS menggunakan port 53', ans: true },
+        { s: 'HTTPS menggunakan enkripsi SSL/TLS', ans: true },
+        { s: 'Firewall hanya bisa memblokir berdasarkan IP', ans: false }
+      ];
+
+      let score = 0;
+      let idx = 0;
+
+      function showTF() {
+        if (idx >= statements.length) {
+          endGame(score, statements.length, 'truefalse');
+          return;
+        }
+
+        const s = statements[idx];
+        document.getElementById('game-content').innerHTML = `
+          <div style="text-align: center;">
+            <p style="font-size: 1.125rem; margin-bottom: 2rem;">${s.s}</p>
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+              <button class="btn" style="background: #10b981; color: white; flex: 1;" onclick="checkTF(true, ${s.ans})">✓ BENAR</button>
+              <button class="btn" style="background: #ef4444; color: white; flex: 1;" onclick="checkTF(false, ${s.ans})">✗ SALAH</button>
+            </div>
+          </div>
+        `;
+      }
+
+      window.checkTF = (selected, correct) => {
+        if (selected === correct) score++;
+        idx++;
+        showTF();
+      };
+
+      showTF();
+    }
+
+    function startConfig() {
+      const questions = [
+        { q: 'Perintah Mikrotik menambah IP: /ip address ___ address=10.10.10.1/24', ans: 'add' },
+        { q: 'Perintah Linux install: sudo apt ___ apache2', ans: 'install' },
+        { q: 'Restart service: sudo systemctl ___ nginx', ans: 'restart' }
+      ];
+
+      let score = 0;
+      let idx = 0;
+
+      function showConfig() {
+        if (idx >= questions.length) {
+          endGame(score, questions.length, 'config');
+          return;
+        }
+
+        const q = questions[idx];
+        document.getElementById('game-content').innerHTML = `
+          <div>
+            <p style="margin-bottom: 1rem;"><strong>${q.q}</strong></p>
+            <input type="text" class="input-field" id="cfgAns" placeholder="Isi yang kosong" autofocus>
+            <button class="btn btn-primary" onclick="checkConfig('${q.ans}')">Submit</button>
+            <div id="cfgResult"></div>
+          </div>
+        `;
+      }
+
+      window.checkConfig = (correct) => {
+        const ans = document.getElementById('cfgAns').value.trim().toLowerCase();
+        const correct_lower = correct.toLowerCase();
+        const isCorrect = ans === correct_lower;
+        if (isCorrect) score++;
+        document.getElementById('cfgResult').innerHTML = `<p style="margin-top: 1rem; color: ${isCorrect ? '#10b981' : '#ef4444'};">${isCorrect ? '✅ Benar!' : '❌ Salah! Jawaban: ' + correct}</p>`;
+        setTimeout(() => {
+          idx++;
+          showConfig();
+        }, 1500);
+      };
+
+      showConfig();
+    }
+
+    function startIPCalc() {
+      document.getElementById('game-content').innerHTML = `
+        <div style="line-height: 1.8;">
+          <p style="margin-bottom: 1rem;"><strong>Berapa total IP di /24?</strong></p>
+          <input type="number" class="input-field" id="ipAns" placeholder="Jawab: 256">
+          <button class="btn btn-primary" onclick="checkIPCalc()">Submit</button>
+          <div id="ipResult"></div>
+        </div>
+      `;
+    }
+
+    window.checkIPCalc = () => {
+      const ans = document.getElementById('ipAns').value.trim();
+      const isCorrect = ans === '256';
+      document.getElementById('ipResult').innerHTML = `<p style="margin-top: 1rem; color: ${isCorrect ? '#10b981' : '#ef4444'};">${isCorrect ? '✅ Benar! Total IP di /24 adalah 256' : '❌ Salah! Jawaban: 256'}</p>`;
+    };
+
+    function startMarathon() {
+      const questions = [
+        { q: 'Layer untuk physical cable?', opts: ['Layer 1', 'Layer 2', 'Layer 3', 'Layer 4'], ans: 0 },
+        { q: 'Topologi dimana semua terhubung ke satu titik?', opts: ['Bus', 'Ring', 'Star', 'Mesh'], ans: 2 },
+        { q: 'IP class B range?', opts: ['1-126', '128-191', '192-223', '224-239'], ans: 1 },
+        { q: 'Protocol sinkronisasi waktu?', opts: ['SNMP', 'NTP', 'ICMP', 'ARP'], ans: 1 },
+        { q: 'Perangkat hubung 2 jaringan?', opts: ['Hub', 'Switch', 'Router', 'Repeater'], ans: 2 }
+      ];
+
+      let score = 0;
+      let qIdx = 0;
+
+      function showMarathon() {
+        if (qIdx >= questions.length) {
+          endGame(score, qIdx, 'marathon');
+          return;
+        }
+
+        const q = questions[qIdx];
+        document.getElementById('game-content').innerHTML = `
+          <div class="quiz-container">
+            <p style="color: #10b981; font-weight: 700; margin-bottom: 0.5rem;">Skor: ${score}</p>
+            <h3 style="margin-bottom: 1.5rem;">Pertanyaan ${qIdx + 1}</h3>
+            <p style="font-size: 1.125rem; margin-bottom: 1.5rem; color: #e2e8f0;">${q.q}</p>
+            <div class="quiz-options">
+              ${q.opts.map((opt, i) => `
+                <button class="option-btn" onclick="marCheckOpt(${i}, ${q.ans})">${opt}</button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      window.marCheckOpt = (selected, correct) => {
+        if (selected === correct) {
+          score++;
+          qIdx++;
+          showMarathon();
+        } else {
+          endGame(score, qIdx, 'marathon');
+        }
+      };
+
+      showMarathon();
+    }
+
+    function endGame(score, total, gameId) {
+      const p = getProgress();
+      p.games.played++;
+      p.games.score += score;
+      p.games.correct += score;
+      if (score > p.games.streak) p.games.streak = score;
+      saveProgress(p);
+
+      document.getElementById('game-content').innerHTML = `
+        <div style="text-align: center; padding: 2rem 0;">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">🎉</div>
+          <h2 style="color: #60a5fa; margin-bottom: 1rem;">Game Selesai!</h2>
+          <div style="background: rgba(30, 41, 59, 0.5); padding: 2rem; border-radius: 1rem; margin-bottom: 2rem;">
+            <p style="font-size: 2rem; font-weight: 800; color: #10b981; margin: 0;">${score}/${total}</p>
+            <p style="color: #cbd5e1;">Jawaban Benar</p>
+          </div>
+          <p style="color: #cbd5e1; margin-bottom: 2rem;">Persentase: <strong style="color: #60a5fa;">${Math.round((score/total)*100)}%</strong></p>
+          <button class="btn btn-primary" onclick="document.getElementById('game-modal').classList.remove('active')">Kembali ke Games</button>
+        </div>
+      `;
+    }
+
+    document.getElementById('game-modal-close').addEventListener('click', () => {
+      document.getElementById('game-modal').classList.remove('active');
+    });
+
+    document.getElementById('game-modal').querySelector('.modal-overlay').addEventListener('click', () => {
+      document.getElementById('game-modal').classList.remove('active');
+    });
+
+    // ==================== RESET ====================
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      document.getElementById('reset-confirm').classList.add('show');
+    });
+
+    document.getElementById('confirm-reset').addEventListener('click', () => {
+      localStorage.removeItem('tkj-progress');
+      updateAllProgress();
+      document.getElementById('reset-confirm').classList.remove('show');
+    });
+
+    document.getElementById('cancel-reset').addEventListener('click', () => {
+      document.getElementById('reset-confirm').classList.remove('show');
+    });
+
+    // ==================== INIT ====================
+    updateAllProgress();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c68f0f3743fc4b3',t:'MTc2OTg1OTcwMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
